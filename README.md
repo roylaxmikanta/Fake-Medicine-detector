@@ -15,6 +15,7 @@ Medicine Authenticity Checker is an educational FastAPI application that analyze
 - [API Reference](#api-reference)
 - [Configuration](#configuration)
 - [Docker](#docker)
+- [AWS Deployment (S3 + Lambda)](#aws-deployment-s3--lambda)
 - [Project Structure](#project-structure)
 - [Troubleshooting](#troubleshooting)
 - [Limitations](#limitations-and-safety)
@@ -206,19 +207,150 @@ docker run --rm --name fake-medicine-api -p 8000:8000 fake-medicine-api:latest
 
 Open `http://localhost:8000/`. The container copies `api/` and `models/`, so `models/medicine_model.pt` must exist before building the image. The training dataset is not included in the runtime image.
 
+## AWS Deployment (S3 + Lambda)
+
+The app can run fully serverless on AWS: a static S3 website serves the UI, a
+Lambda container (built from `Dockerfile.lambda`) runs the FastAPI app via
+Mangum, and a private S3 bucket stores uploads and scan results.
+
+```mermaid
+flowchart LR
+    U[User browser] --> F["S3 frontend bucket<br/>static website (index.html)"]
+    F -->|"HTTPS fetch /predict"| L["Lambda Function URL<br/>(auth NONE, CORS)"]
+    L --> C["Lambda container (ECR image)<br/>FastAPI + Mangum"]
+    C -->|"save image"| B["S3 uploads bucket (PRIVATE)<br/>uploads/&lt;uuid&gt;.jpg"]
+    C -->|"save result JSON"| B
+    C -->|"results/&lt;uuid&gt;.json"| B
+    C -->|"OCR + ML + FDA/RxNorm + Groq"| C
+    C -->|"JSON response"| F
+```
+
+### Deployed resources (this account)
+
+Region `ap-southeast-2` (Sydney), account `838738054868`:
+
+| Resource | Name / URL |
+|----------|-----------|
+| Frontend bucket (public website) | `fake-medicine-frontend-838738054868` |
+| Website URL | `http://fake-medicine-frontend-838738054868.s3-website.ap-southeast-2.amazonaws.com` |
+| Uploads bucket (PRIVATE) | `fake-medicine-uploads-838738054868` |
+| ECR repository | `fake-medicine-lambda` |
+| IAM policy | `fake-medicine-lambda-s3` |
+| IAM role | `fake-medicine-lambda-role` |
+| Lambda function | `fake-medicine-lambda` (2048 MB, 60 s, 1024 MB ephemeral) |
+| Function URL | `https://d5wxt6cowz2rvegitbiip5yd740ghchx.lambda-url.ap-southeast-2.on.aws` |
+
+Only `index.html` is public in the frontend bucket. The uploads bucket keeps
+bucket-level Block Public Access fully ON and stores `uploads/<uuid>.jpg` and
+`results/<uuid>.json`. CORS is configured **only** on the Function URL (not in
+the app) to avoid duplicate `access-control-allow-origin` headers.
+
+Two buckets:
+
+| Bucket          | Purpose                    | Access  |
+|-----------------|----------------------------|---------|
+| `<name>-frontend` | Static website (UI)      | Public  |
+| `<name>-uploads`  | Images + result JSON     | Private |
+
+Configuration (Lambda environment variables):
+
+| Variable          | Purpose                                             |
+|-------------------|-----------------------------------------------------|
+| `UPLOAD_BUCKET`   | Private uploads bucket name (S3 disabled if unset)  |
+| `GROQ_API_KEY`    | Optional Groq key (no `.env` in the image)          |
+| `ALLOWED_ORIGIN`  | Allowed CORS origin (S3 website URL, or `*`)        |
+
+The model is loaded once at import time (module level), `torch.set_num_threads(1)`
+keeps memory low, and all S3 calls are wrapped so a storage error never breaks a
+prediction. When `UPLOAD_BUCKET` is unset the app behaves exactly like local dev.
+
+Full step-by-step instructions (Console + CLI), ready-to-paste IAM/bucket
+policies, and a `deploy.sh` are in [`deploy/`](deploy/deploy.md).
+
+### Cost note (free-tier friendly)
+
+- **S3**: generous free tier; a class demo uses a few MB.
+- **Lambda**: free tier includes 400,000 GB-seconds/month; container images are
+  billed the same way. Keep memory at 2048 MB and timeout 60 s.
+- **ECR**: 500 MB/month free storage tier.
+- **Data transfer / Function URLs**: free for low demo traffic.
+
+### Test commands
+
+Local (no AWS config needed):
+
+```powershell
+uvicorn api.main:app --reload
+```
+
+Local container test with the Lambda Runtime Interface Emulator:
+
+```powershell
+docker build -f Dockerfile.lambda -t pharmacheck-lambda:latest .
+docker run --rm -p 9000:8080 -e UPLOAD_BUCKET= pharmacheck-lambda:latest
+# In another shell:
+curl.exe -X POST "http://localhost:9000/2015-03-31/functions/function/invocations" `
+  -d "{\"httpMethod\":\"GET\",\"path\":\"/health\",\"requestContext\":{\"http\":{\"method\":\"GET\",\"path\":\"/health\"}}}"
+```
+
+Against the deployed Function URL:
+
+```powershell
+curl.exe "https://d5wxt6cowz2rvegitbiip5yd740ghchx.lambda-url.ap-southeast-2.on.aws/health"
+curl.exe -X POST "https://d5wxt6cowz2rvegitbiip5yd740ghchx.lambda-url.ap-southeast-2.on.aws/predict" -F "file=@data/Real/example.jpg"
+curl.exe "https://d5wxt6cowz2rvegitbiip5yd740ghchx.lambda-url.ap-southeast-2.on.aws/history?limit=5"
+```
+
+### How to delete everything (avoid future charges)
+
+Run these from the repository root. They remove every resource created for this
+deployment. Review each before running.
+
+```powershell
+# 1. Lambda function + Function URL
+aws lambda delete-function-url-config --function-name fake-medicine-lambda --region ap-southeast-2
+aws lambda delete-function --function-name fake-medicine-lambda --region ap-southeast-2
+
+# 2. ECR repository (removes the image)
+aws ecr delete-repository --repository-name fake-medicine-lambda --region ap-southeast-2 --force
+
+# 3. IAM role + policy
+aws iam detach-role-policy --role-name fake-medicine-lambda-role --policy-arn arn:aws:iam::838738054868:policy/fake-medicine-lambda-s3
+aws iam delete-role --role-name fake-medicine-lambda-role
+aws iam delete-policy --policy-arn arn:aws:iam::838738054868:policy/fake-medicine-lambda-s3
+
+# 4. S3 buckets (frontend must be emptied first)
+aws s3 rm s3://fake-medicine-frontend-838738054868 --recursive
+aws s3 rb s3://fake-medicine-frontend-838738054868
+aws s3 rm s3://fake-medicine-uploads-838738054868 --recursive
+aws s3 rb s3://fake-medicine-uploads-838738054868
+
+# 5. (Optional) restore account-level Block Public Access to full ON
+aws s3control put-public-access-block --account-id 838738054868 --region ap-southeast-2 `
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+```
+
+Deleting the Lambda function and buckets stops all recurring charges.
+
 ## Project Structure
 
 ```text
 Fake-Mediceine-detector/
 ├── api/
-│   ├── main.py              # FastAPI routes, OCR, expiry checks, inference
+│   ├── main.py              # FastAPI routes, OCR, expiry checks, inference, Mangum handler
+│   ├── s3_storage.py        # S3 save/list helpers (no-op when UPLOAD_BUCKET unset)
 │   ├── api_verifier.py      # FDA/RxNorm and identifier verification
 │   ├── config.py            # API, OCR, and verification settings
-│   └── static/index.html    # Browser interface
+│   └── static/index.html    # Browser interface (configurable API_URL)
 ├── data/
 │   ├── Fake/                # Training images for the Fake class
 │   ├── Real/                # Training images for the Real class
 │   └── *.csv                # OCR and dataset exports
+├── deploy/
+│   ├── deploy.md            # Step-by-step AWS deployment guide
+│   ├── deploy.sh            # Optional AWS CLI automation
+│   ├── iam-policy.json      # Least-privilege Lambda IAM policy
+│   └── s3-frontend-bucket-policy.json
 ├── models/
 │   ├── medicine_model.pt    # MobileNetV2 weights
 │   └── preprocessing.pkl    # Saved class-name metadata
@@ -226,8 +358,10 @@ Fake-Mediceine-detector/
 │   └── train_model.ipynb    # OCR and text-model experiments
 ├── src/
 │   └── train.py             # Image-model training script
-├── Dockerfile
-├── requirements.txt
+├── Dockerfile               # Local container (uvicorn)
+├── Dockerfile.lambda        # AWS Lambda container image (Mangum)
+├── requirements.txt         # Runtime dependencies
+├── requirements-train.txt   # Training-only dependencies
 └── README.md
 ```
 

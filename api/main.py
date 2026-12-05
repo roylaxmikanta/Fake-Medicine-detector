@@ -1,6 +1,7 @@
 import os
 import io
 import gc
+import uuid
 import torch
 import torch.nn as nn
 from torchvision import models, transforms
@@ -18,23 +19,28 @@ import pickle
 import numpy as np
 import re
 import calendar
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from urllib.parse import quote_plus
 import groq
 from dotenv import load_dotenv
 
-# Load environment variables
+# Load environment variables (local dev only; Lambda uses real env vars)
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 groq_client = groq.Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 # Adjust imports from local module
 from .api_verifier import MedicineAPIVerifier
-from .config import OCR_MIN_CONFIDENCE
+
+from . import s3_storage
 
 DetectorFactory.seed = 42
 
 app = FastAPI(title="Medicine Authenticity Checker API")
+
+# CORS is handled at the edge by the Lambda Function URL CORS configuration.
+# Do NOT add CORSMiddleware here as well, or the browser receives duplicate
+# access-control-allow-origin headers and rejects the response ("Failed to fetch").
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -232,8 +238,14 @@ test_transforms = transforms.Compose([
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 ])
 
-@app.on_event("startup")
-async def startup_event():
+def _load_resources():
+    """Load model, preprocessing metadata and the API verifier exactly once.
+
+    Called at module import time so it works under both uvicorn and Mangum
+    (Lambda), where the deprecated ``@app.on_event("startup")`` hook is
+    unreliable. Loading once at import avoids re-loading per request and keeps
+    cold starts predictable.
+    """
     global model, api_verifier, class_names
     print("Loading resources...")
 
@@ -262,6 +274,10 @@ async def startup_event():
     api_verifier = MedicineAPIVerifier()
     print("Resources loaded successfully.")
 
+
+# Load once at import time (works for uvicorn and Mangum/Lambda alike).
+_load_resources()
+
 @app.get("/health")
 async def health_check():
     return {
@@ -269,6 +285,12 @@ async def health_check():
         "model_loaded": model is not None,
         "ocr_engine": "pytesseract",
     }
+
+@app.get("/history")
+async def history(limit: int = 10):
+    """Return the latest scan results stored in S3 (empty list locally)."""
+    items = s3_storage.list_results(limit)
+    return {"count": len(items), "history": items}
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
@@ -282,6 +304,11 @@ async def predict(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid image file: {str(e)}")
 
+    # Unique id for this scan; persist the raw upload to S3 (no-op locally).
+    scan_id = str(uuid.uuid4())
+    timestamp = datetime.now(timezone.utc).isoformat()
+    s3_storage.save_image(image_bytes, f"{scan_id}.jpg")
+
     # 1. OCR Text Extraction using pytesseract (no model loading needed)
     detected_text = None
     try:
@@ -290,17 +317,21 @@ async def predict(file: UploadFile = File(...)):
         print(f"OCR Error: {e}")
 
     if not detected_text:
-        return JSONResponse(content={
+        empty_response = {
+            "scan_id": scan_id,
+            "timestamp": timestamp,
             "status": "OCR_EMPTY",
             "message": "No readable text was extracted. Please upload a clean, well-lit photo showing the medicine name and expiry date.",
             "detected_text": None,
             "detected_language": None,
             "ocr_languages": ['en'],
-                "evidence": None,
+            "evidence": None,
             "api_verification": None,
             "ml_analysis": None,
             "usage_info": None,
-        })
+        }
+        s3_storage.save_result(scan_id, empty_response)
+        return JSONResponse(content=empty_response)
 
     expiry_info = extract_expiry_date(detected_text)
     detected_language = detect_text_language(detected_text)
@@ -372,17 +403,35 @@ async def predict(file: UploadFile = File(...)):
 
     gc.collect()  # Free memory after each prediction
 
-    return JSONResponse(content={
+    response = {
+        "scan_id": scan_id,
+        "timestamp": timestamp,
         "status": "EXPIRED" if is_expired else ("SUSPECTED_FAKE" if is_suspected_fake else "OK"),
         "message": "This medicine is expired. Do not use it; consult a pharmacist for safe disposal and replacement." if is_expired else ("This medicine is suspected to be counterfeit. Do not use it until a pharmacist, manufacturer, or regulator verifies it." if is_suspected_fake else None),
         "detected_text": detected_text,
         "detected_language": detected_language,
-        "ocr_languages": ocr_languages_loaded,
+        "ocr_languages": ['en'],
         "expiry": expiry_info,
         "evidence": evidence,
         "api_verification": api_result,
         "ml_analysis": ml_result,
         "usage_info": usage_info if not is_expired and not is_suspected_fake else None,
         "google_search_url": google_search_url
-    })
+    }
+
+    # Persist the result JSON to S3 for scan history (no-op locally / on error).
+    s3_storage.save_result(scan_id, response)
+
+    return JSONResponse(content=response)
+
+
+# AWS Lambda entry point (container image CMD: "api.main.handler").
+# Mangum adapts the ASGI app to the Lambda runtime. lifespan="auto" is safe
+# because resources are already loaded at import time above. The import is
+# optional so local `uvicorn api.main:app` works even without mangum installed.
+try:
+    from mangum import Mangum
+    handler = Mangum(app, lifespan="auto")
+except ImportError:  # pragma: no cover - local dev without mangum
+    handler = None
 

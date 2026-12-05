@@ -1,11 +1,33 @@
 .git
+.gitignore
 .venv
 venv
 env
+ENV
 __pycache__
 *.pyc
+*.pyo
 .env
+.env.*
+!.env.example
+
+# Notebooks / training / data are not needed in the runtime image
 notebooks
 data
+src
 confusion_matrix.png
+*.ipynb
+.ipynb_checkpoints
+
+# Training-only model artifact (runtime uses medicine_model.pt)
 models/medicine_model.pkl
+
+# Docs / deploy assets not needed inside the image
+README.md
+deploy
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode
+*.log

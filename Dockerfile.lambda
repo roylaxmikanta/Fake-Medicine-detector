@@ -1,0 +1,80 @@
+# Multi-stage build for AWS Lambda container image.
+# Stage 1: Build tesseract + leptonica in a full Amazon Linux 2 image.
+FROM amazonlinux:2 AS builder
+
+RUN yum install -y gcc gcc-c++ make autoconf automake libtool \
+    libjpeg-devel libpng-devel libtiff-devel zlib-devel \
+    gzip tar \
+    && yum clean all
+
+ENV LEPTONICA_VERSION=1.83.1
+ENV TESSERACT_VERSION=5.3.3
+
+# Compile Leptonica
+RUN cd /tmp \
+    && curl -fsSL "https://github.com/DanBloomberg/leptonica/releases/download/${LEPTONICA_VERSION}/leptonica-${LEPTONICA_VERSION}.tar.gz" -o leptonica.tar.gz \
+    && tar xzf leptonica.tar.gz \
+    && cd "leptonica-${LEPTONICA_VERSION}" \
+    && ./configure --prefix=/usr/local \
+    && make -j"$(nproc)" \
+    && make install \
+    && ldconfig \
+    && cd /tmp \
+    && rm -rf "leptonica-${LEPTONICA_VERSION}" leptonica.tar.gz
+
+# Compile Tesseract
+RUN cd /tmp \
+    && curl -fsSL "https://github.com/tesseract-ocr/tesseract/archive/refs/tags/${TESSERACT_VERSION}.tar.gz" -o tesseract.tar.gz \
+    && tar xzf tesseract.tar.gz \
+    && cd "tesseract-${TESSERACT_VERSION}" \
+    && ./autogen.sh \
+    && PKG_CONFIG_PATH=/usr/local/lib/pkgconfig ./configure --prefix=/usr/local \
+    && make -j"$(nproc)" \
+    && make install \
+    && ldconfig \
+    && cd /tmp \
+    && rm -rf "tesseract-${TESSERACT_VERSION}" tesseract.tar.gz
+
+# Install English language data
+RUN mkdir -p /opt/tessdata \
+    && curl -fsSL "https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata" -o /opt/tessdata/eng.traineddata \
+    && chmod -R a+r /opt/tessdata
+
+
+# Stage 2: Lambda runtime image with compiled binaries copied in.
+FROM public.ecr.aws/lambda/python:3.11
+
+# Install runtime dependencies for tesseract (libjpeg, libpng, libtiff, libgomp, etc.)
+RUN yum install -y libjpeg-turbo libpng libtiff libgomp \
+    && yum clean all
+
+# Copy compiled tesseract + leptonica libraries and binaries from builder
+COPY --from=builder /usr/local/bin/tesseract /usr/local/bin/tesseract
+COPY --from=builder /usr/local/lib/liblept* /usr/local/lib/
+COPY --from=builder /usr/local/lib/libtesseract* /usr/local/lib/
+COPY --from=builder /usr/local/include/tesseract /usr/local/include/tesseract
+COPY --from=builder /usr/local/include/leptonica /usr/local/include/leptonica
+COPY --from=builder /usr/local/share/tessdata /usr/local/share/tessdata
+COPY --from=builder /opt/tessdata /opt/tessdata
+
+ENV TESSDATA_PREFIX=/opt/tessdata
+ENV LD_LIBRARY_PATH=/usr/local/lib:${LD_LIBRARY_PATH}
+
+# Verify tesseract works
+RUN tesseract --version
+
+# Install CPU-only PyTorch first, then runtime requirements.
+# Install numpy and pillow first with default PyPI (torchvision's index lacks pybind11).
+# Use --only-binary for pillow to avoid needing gcc in Lambda base image.
+COPY requirements.txt .
+RUN pip install --no-cache-dir "numpy>=1.26.0,<2.0.0" \
+    && pip install --no-cache-dir --only-binary :all: pillow \
+    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision \
+    && pip install --no-cache-dir -r requirements.txt
+
+# Copy runtime code and model artifacts.
+COPY api ${LAMBDA_TASK_ROOT}/api
+COPY models ${LAMBDA_TASK_ROOT}/models
+
+# Mangum handler defined in api/main.py.
+CMD ["api.main.handler"]

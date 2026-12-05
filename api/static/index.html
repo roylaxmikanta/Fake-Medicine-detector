@@ -1,978 +1,908 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PharmaCheck | Advanced Medicine Authenticity</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>PharmaCheck | Medicine Authenticity</title>
     <style>
         :root {
-            --bg-color: #0b0f19;
-            --surface-color: #1a2235;
-            --surface-hover: #232d42;
-            --primary: #4f46e5;
-            --primary-light: #818cf8;
-            --primary-glow: rgba(79, 70, 229, 0.4);
-            --success: #10b981;
-            --success-bg: rgba(16, 185, 129, 0.1);
-            --danger: #ef4444;
-            --danger-bg: rgba(239, 68, 68, 0.1);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-light: rgba(255, 255, 255, 0.08);
-            --radius-lg: 24px;
-            --radius-md: 16px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --primary: #1f7a4d;
+            --primary-hover: #186640;
+            --primary-contrast: #ffffff;
+            --bg: #f4f7f5;
+            --surface: #ffffff;
+            --surface-2: #eef3f0;
+            --surface-3: #e4ebe7;
+            --border: #d5dfda;
+            --text: #17201c;
+            --text-muted: #55635c;
+            --danger: #b3261e;
+            --danger-bg: #fbeceb;
+            --success: #1f7a4d;
+            --success-bg: #e8f4ee;
+            --warning: #8a5a00;
+            --warning-bg: #fdf3e2;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --sp-1: 4px;
+            --sp-2: 8px;
+            --sp-3: 12px;
+            --sp-4: 16px;
+            --sp-6: 24px;
+            --sp-8: 32px;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Outfit', sans-serif;
+        [data-theme="dark"] {
+            --primary: #3fae74;
+            --primary-hover: #4cc084;
+            --primary-contrast: #0b120f;
+            --bg: #0f1512;
+            --surface: #18211d;
+            --surface-2: #212c27;
+            --surface-3: #2a3731;
+            --border: #33423b;
+            --text: #e9efec;
+            --text-muted: #aab8b1;
+            --danger: #ff8a80;
+            --danger-bg: #3a1f1d;
+            --success: #5fd39a;
+            --success-bg: #173026;
+            --warning: #f0c674;
+            --warning-bg: #33280f;
+            --shadow: 0 1px 3px rgba(0,0,0,0.5);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
         }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
-        }
-
-        /* Navbar */
-        nav {
-            padding: 1.5rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-light);
-            background: rgba(11, 15, 25, 0.8);
-            backdrop-filter: blur(12px);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            letter-spacing: -0.5px;
-        }
-
-        .logo i {
-            color: var(--primary-light);
-        }
-
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.95rem;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-        .nav-links a:hover { color: var(--text-main); }
-
-        /* Main Content */
-        main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 4rem 5%;
-            width: 100%;
-            max-width: none;
-            margin: 0 auto;
-        }
-
-        .hero {
-            text-align: center;
-            margin-bottom: 3rem;
-            max-width: 700px;
-            animation: slideUp 0.8s ease-out;
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 1.2rem;
-            background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -1px;
-        }
-
-        .hero p {
-            font-size: 1.15rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: none;
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 2rem;
-            animation: slideUp 1s ease-out;
-        }
-
-        @media (min-width: 900px) {
-            .app-container.has-results {
-                grid-template-columns: minmax(320px, 0.8fr) minmax(560px, 1.6fr);
-                align-items: start;
-            }
-        }
-
-        /* Upload Section */
-        .card {
-            background: var(--surface-color);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border-light);
-            padding: 2.5rem;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--primary-light));
-        }
-
-        .upload-area {
-            border: 2px dashed var(--border-light);
-            border-radius: var(--radius-md);
-            padding: 4rem 2rem;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            background: rgba(0,0,0,0.2);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 300px;
-        }
-
-        .upload-area:hover, .upload-area.dragover {
-            border-color: var(--primary-light);
-            background: rgba(79, 70, 229, 0.05);
-            box-shadow: 0 0 20px var(--primary-glow);
-        }
-
-        .upload-icon {
-            font-size: 3.5rem;
-            color: var(--primary-light);
-            margin-bottom: 1.5rem;
-            transition: transform 0.3s;
-        }
-        
-        .upload-area:hover .upload-icon {
-            transform: translateY(-5px);
-        }
-
-        .upload-text {
-            font-size: 1.2rem;
-            font-weight: 500;
-            color: var(--text-main);
-            margin-bottom: 0.5rem;
-        }
-
-        .upload-subtext {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        input[type="file"] { display: none; }
-
-        /* Preview State */
-        .preview-wrapper {
-            display: none;
-            width: 100%;
-            height: 300px;
-            border-radius: var(--radius-md);
-            overflow: hidden;
-            position: relative;
-            border: 1px solid var(--border-light);
-        }
-
-        .preview-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background: #000;
-        }
-        
-        .change-image-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(4px);
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: var(--transition);
-        }
-        
-        .change-image-btn:hover { background: rgba(0,0,0,0.8); }
-
-        .btn-primary {
-            display: none;
-            width: 100%;
-            padding: 1.2rem;
-            margin-top: 2rem;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            box-shadow: 0 8px 20px var(--primary-glow);
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-light);
-            transform: translateY(-2px);
-        }
-
-        .analysis-status {
-            display: none;
-            margin-top: 1rem;
-            padding: 0.85rem 1rem;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
-            background: rgba(0, 0, 0, 0.2);
-        }
-
-        .analysis-status.visible {
-            display: block;
-        }
-
-        .analysis-status-title {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.95rem;
-            font-weight: 700;
-        }
-
-        .analysis-status-message {
-            margin-top: 0.35rem;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            line-height: 1.35;
-        }
-
-        .analysis-status.real {
-            border-color: rgba(16, 185, 129, 0.45);
-            background: var(--success-bg);
-        }
-
-        .analysis-status.real .analysis-status-title {
-            color: var(--success);
-        }
-
-        .analysis-status.fake {
-            border-color: rgba(239, 68, 68, 0.45);
-            background: var(--danger-bg);
-        }
-
-        .analysis-status.fake .analysis-status-title {
-            color: var(--danger);
-        }
-
-        .analysis-status.neutral .analysis-status-title {
-            color: var(--primary-light);
-        }
-
-        /* Loading Overlay */
-        .loading-overlay {
-            display: none;
-            position: absolute;
-            inset: 0;
-            background: rgba(26, 34, 53, 0.9);
-            backdrop-filter: blur(4px);
-            z-index: 10;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(255,255,255,0.1);
-            border-radius: 50%;
-            border-top-color: var(--primary-light);
-            animation: spin 1s ease-in-out infinite;
-            margin-bottom: 1.5rem;
-        }
-
-        .loading-text {
-            font-size: 1.1rem;
-            font-weight: 500;
-            color: var(--primary-light);
-            animation: pulse 1.5s infinite;
-        }
-
-        /* Results Panel */
-        .results-panel {
-            display: none;
-            height: 100%;
-        }
-
-        .status-banner {
-            padding: 1.5rem;
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .status-banner.real {
-            background: var(--success-bg);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-        }
-
-        .status-banner.fake {
-            background: var(--danger-bg);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-        }
-
-        .status-icon {
-            font-size: 2.5rem;
-        }
-        
-        .status-banner.real .status-icon { color: var(--success); }
-        .status-banner.fake .status-icon { color: var(--danger); }
-
-        .status-info h2 {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 0.2rem;
-        }
-        
-        .status-banner.real .status-info h2 { color: var(--success); }
-        .status-banner.fake .status-info h2 { color: var(--danger); }
-
-        .status-info p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        /* Data Grid */
-        .data-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-
-        .data-card {
-            background: rgba(0,0,0,0.2);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 1.5rem;
-        }
-
-        .data-card h3 {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .data-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.8rem 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-        .data-row:last-child { border-bottom: none; padding-bottom: 0; }
-
-        .data-label { color: var(--text-muted); font-size: 0.95rem; }
-        .data-value { font-weight: 500; text-align: right; }
-
-        /* Confidence Ring */
-        .confidence-wrapper {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(0,0,0,0.2);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-top: 1rem;
-        }
-
-        .confidence-info h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 0.3rem;
-        }
-        
-        .confidence-info p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .progress-circle {
-            position: relative;
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: conic-gradient(var(--success) 0%, rgba(255,255,255,0.1) 0%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .progress-circle::before {
-            content: '';
-            position: absolute;
-            width: 58px;
-            height: 58px;
-            background: var(--surface-color);
-            border-radius: 50%;
-        }
-
-        .progress-value {
-            position: relative;
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-
-        /* Animations */
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        /* Footer */
-        footer {
-            margin-top: auto;
-            padding: 2rem 5%;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            border-top: 1px solid var(--border-light);
-        }
-        
-        .extracted-text {
-            background: rgba(0,0,0,0.3);
-            padding: 1rem;
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 0.9rem;
-            color: #cbd5e1;
-            word-wrap: break-word;
-            margin-top: 0.5rem;
-            border-left: 3px solid var(--primary);
-        }
-
-        .usage-info {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-top: 1.5rem;
-            display: flex;
-            gap: 1rem;
-            align-items: flex-start;
-        }
-
-        .usage-info-icon {
-            color: var(--success);
-            font-size: 1.5rem;
-            margin-top: 0.2rem;
-        }
-
-        .usage-info-content h3 {
-            color: var(--success);
-            font-size: 1.1rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .usage-info-content p {
-            color: var(--text-main);
-            font-size: 0.95rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
             line-height: 1.5;
+            overflow: hidden;
         }
+        button { font-family: inherit; cursor: pointer; }
+        .app { display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.2s ease;
+        }
+        .sidebar.collapsed { margin-left: -280px; }
+        .sidebar-top { padding: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); }
+        .brand { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: 16px; flex: 1; }
+        .brand .shield { color: var(--primary); display: inline-flex; }
+        .collapse-btn {
+            background: transparent; border: none; color: var(--text-muted);
+            border-radius: var(--radius-sm); padding: var(--sp-2); display: inline-flex;
+        }
+        .collapse-btn:hover { background: var(--surface-2); color: var(--text); }
+        .sidebar-actions { padding: 0 var(--sp-4) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+        .new-chat-btn {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+            background: var(--primary); color: var(--primary-contrast); border: none;
+            border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); font-size: 14px; font-weight: 600;
+        }
+        .new-chat-btn:hover { background: var(--primary-hover); }
+        .new-chat-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .search-box { position: relative; }
+        .search-box input {
+            width: 100%; padding: var(--sp-2) var(--sp-3); padding-left: var(--sp-8);
+            background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+            color: var(--text); font-size: 14px;
+        }
+        .search-box input:focus-visible { outline: 2px solid var(--primary); border-color: var(--primary); }
+        .search-box .search-icon {
+            position: absolute; left: var(--sp-3); top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); display: inline-flex;
+        }
+        .chat-list { flex: 1; overflow-y: auto; padding: var(--sp-2); }
+        .section-label {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-muted); padding: var(--sp-3) var(--sp-3) var(--sp-1); font-weight: 600;
+        }
+        .chat-item {
+            display: flex; align-items: center; gap: var(--sp-2);
+            padding: var(--sp-3); border-radius: var(--radius); cursor: pointer;
+            color: var(--text); border: 1px solid transparent;
+        }
+        .chat-item:hover { background: var(--surface-2); }
+        .chat-item.active { background: var(--surface-2); border-color: var(--border); }
+        .chat-item .chat-name { flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-item .pin-ind { color: var(--primary); display: inline-flex; }
+        .chat-menu-btn {
+            background: transparent; border: none; color: var(--text-muted);
+            border-radius: 6px; padding: 4px; display: inline-flex;
+            opacity: 0; transition: opacity 0.15s ease;
+        }
+        .chat-item:hover .chat-menu-btn { opacity: 1; }
+        .chat-menu-btn:focus-visible { opacity: 1; outline: 2px solid var(--primary); }
+        .rename-input {
+            flex: 1; font-size: 14px; padding: 4px 6px; border: 1px solid var(--primary);
+            border-radius: 6px; background: var(--surface); color: var(--text);
+        }
+        .empty-search { color: var(--text-muted); font-size: 13px; padding: var(--sp-3); }
+
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+        .topbar {
+            display: flex; align-items: center; gap: var(--sp-3);
+            padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); background: var(--surface);
+        }
+        .icon-btn {
+            background: transparent; border: none; color: var(--text);
+            border-radius: var(--radius-sm); padding: var(--sp-2);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .icon-btn:hover { background: var(--surface-2); }
+        .icon-btn:focus-visible { outline: 2px solid var(--primary); }
+        .topbar-title { font-weight: 600; font-size: 15px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .expand-btn { display: none; }
+        .sidebar.collapsed ~ .main .expand-btn { display: inline-flex; }
+
+        .chat-scroll { flex: 1; overflow-y: auto; padding: var(--sp-6) var(--sp-4); }
+        .chat-inner { max-width: 800px; margin: 0 auto; width: 100%; }
+
+        .welcome { text-align: center; margin-top: 8vh; }
+        .welcome .shield-lg { color: var(--primary); display: inline-flex; margin-bottom: var(--sp-4); }
+        .welcome h1 { font-size: 26px; margin-bottom: var(--sp-3); letter-spacing: -0.3px; }
+        .welcome p { color: var(--text-muted); max-width: 460px; margin: 0 auto; }
+
+        .center-upload {
+            margin: var(--sp-8) auto 0; max-width: 520px;
+            border: 2px dashed var(--border); border-radius: var(--radius);
+            padding: var(--sp-8) var(--sp-4); text-align: center;
+            background: var(--surface); cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .center-upload:hover, .center-upload.dragover { border-color: var(--primary); background: var(--surface-2); }
+        .center-upload:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .center-upload .cu-icon { color: var(--primary); display: inline-flex; margin-bottom: var(--sp-3); }
+        .center-upload .cu-title { font-weight: 600; margin-bottom: var(--sp-1); }
+        .center-upload .cu-sub { color: var(--text-muted); font-size: 14px; }
+        .cu-selected { display: none; }
+        .cu-selected img { max-width: 200px; max-height: 200px; border-radius: var(--radius); border: 1px solid var(--border); }
+        .cu-selected .cu-filename { margin: var(--sp-3) 0 0; font-size: 14px; color: var(--text); word-break: break-all; }
+        .cu-actions { display: flex; gap: var(--sp-3); justify-content: center; margin-top: var(--sp-3); }
+        .btn.primary { background: var(--primary); color: var(--primary-contrast); border-color: var(--primary); }
+        .btn.primary:hover { background: var(--primary-hover); }
+
+        /* Messages */
+        .msg { display: flex; gap: var(--sp-3); margin-bottom: var(--sp-6); }
+        .msg .avatar {
+            width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+        }
+        .msg.user .avatar { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .msg.assistant .avatar { background: var(--primary); color: var(--primary-contrast); }
+        .msg .bubble { flex: 1; min-width: 0; }
+        .msg.user .bubble img { max-width: 260px; max-height: 260px; border-radius: var(--radius); border: 1px solid var(--border); }
+
+        .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); box-shadow: var(--shadow); }
+        .status-banner {
+            display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4);
+            border-radius: var(--radius); margin-bottom: var(--sp-4); border: 1px solid var(--border); background: var(--surface-2);
+        }
+        .status-banner.real { background: var(--success-bg); border-color: var(--success); }
+        .status-banner.fake { background: var(--danger-bg); border-color: var(--danger); }
+        .status-banner.warn { background: var(--warning-bg); border-color: var(--warning); }
+        .status-banner .sb-title { font-weight: 700; font-size: 16px; }
+        .status-banner.real .sb-title { color: var(--success); }
+        .status-banner.fake .sb-title { color: var(--danger); }
+        .status-banner.warn .sb-title { color: var(--warning); }
+        .status-banner .sb-msg { color: var(--text-muted); font-size: 14px; }
+
+        .data-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); margin-top: var(--sp-3); }
+        .data-card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: var(--sp-3); font-weight: 700; }
+        .data-row { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
+        .data-row:last-child { border-bottom: none; }
+        .data-label { color: var(--text-muted); }
+        .data-value { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+        .extracted-text {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: var(--sp-3); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+            font-size: 13px; color: var(--text); white-space: pre-wrap; word-break: break-word; margin-top: var(--sp-2);
+        }
+        .usage-info { background: var(--success-bg); border: 1px solid var(--success); border-radius: var(--radius); padding: var(--sp-4); margin-top: var(--sp-3); }
+        .usage-info h3 { color: var(--success); font-size: 15px; margin-bottom: var(--sp-2); }
+        .link-btn { display: inline-block; margin-top: var(--sp-3); color: var(--primary); font-weight: 600; text-decoration: underline; }
+        .reason-list { margin: var(--sp-2) 0 0 var(--sp-4); }
+        .reason-list li { margin-bottom: var(--sp-1); }
+
+        .loading { display: flex; align-items: center; gap: var(--sp-3); color: var(--text-muted); }
+        .spinner { width: 22px; height: 22px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-box { background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); border-radius: var(--radius); padding: var(--sp-4); }
+
+        /* Composer (bottom input bar) */
+        .composer { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+        .composer-bar {
+            max-width: 800px; margin: 0 auto;
+            display: flex; align-items: center; gap: var(--sp-2);
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+            box-shadow: var(--shadow);
+        }
+        .composer-bar .add-btn {
+            background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+            border-radius: var(--radius-sm); width: 36px; height: 36px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .composer-bar .add-btn:hover { background: var(--surface-3); }
+        .composer-bar .add-btn:focus-visible { outline: 2px solid var(--primary); }
+        .chip {
+            display: none; align-items: center; gap: var(--sp-2);
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 999px; padding: 2px var(--sp-2) 2px 2px; max-width: 200px;
+        }
+        .chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+        .chip .chip-remove {
+            background: transparent; border: none; color: var(--text-muted);
+            display: inline-flex; padding: 2px; border-radius: 50%;
+        }
+        .chip .chip-remove:hover { color: var(--danger); }
+        .composer-bar .send-btn {
+            margin-left: auto; background: var(--primary); color: var(--primary-contrast); border: none;
+            border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-4); font-weight: 600; white-space: nowrap;
+        }
+        .composer-bar .send-btn:hover:not(:disabled) { background: var(--primary-hover); }
+        .composer-bar .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .composer-bar .send-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .composer-hint { max-width: 800px; margin: var(--sp-2) auto 0; text-align: center; color: var(--text-muted); font-size: 12px; }
+
+        /* Popover + modal */
+        .popover { position: fixed; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: var(--sp-1); z-index: 200; min-width: 150px; }
+        .popover button { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); padding: var(--sp-2) var(--sp-3); border-radius: 6px; font-size: 14px; }
+        .popover button:hover { background: var(--surface-2); }
+        .popover button.danger { color: var(--danger); }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 300; padding: var(--sp-4); }
+        .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-6); max-width: 360px; width: 100%; }
+        .modal h2 { font-size: 16px; margin-bottom: var(--sp-2); }
+        .modal p { color: var(--text-muted); font-size: 14px; margin-bottom: var(--sp-4); }
+        .modal-actions { display: flex; gap: var(--sp-3); justify-content: flex-end; }
+        .btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-4); font-weight: 600; }
+        .btn:hover { background: var(--surface-3); }
+        .btn:focus-visible { outline: 2px solid var(--primary); }
+        .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+        .sidebar-overlay { display: none; }
+
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 150; margin-left: 0; transform: translateX(-100%); transition: transform 0.2s ease; }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .sidebar.collapsed { margin-left: 0; }
+            .sidebar-overlay.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 140; }
+            .menu-toggle { display: inline-flex; }
+            .chat-menu-btn { opacity: 1; }
+            .chat-scroll { padding: var(--sp-4); }
+            .welcome { margin-top: 4vh; }
+            .welcome h1 { font-size: 22px; }
+        }
+        .menu-toggle { display: none; }
     </style>
 </head>
 <body>
+<div class="app">
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-    <nav>
-        <div class="logo">
-            <i class="fa-solid fa-shield-halved"></i>
-            PharmaCheck
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+            <div class="brand"><span class="shield" id="brand-shield"></span>PharmaCheck</div>
+            <button class="collapse-btn" id="collapse-btn" aria-label="Collapse sidebar"><span id="collapse-icon"></span></button>
         </div>
-        <div class="nav-links">
-            <a href="/docs" target="_blank"><i class="fa-solid fa-code"></i> API Docs</a>
-        </div>
-    </nav>
-
-    <main>
-        <div class="hero">
-            <h1>Verify Medicine Authenticity instantly.</h1>
-            <p>Upload a photo of any medicine packaging. Our AI combines Deep Learning with FDA & RxNorm databases to detect counterfeit drugs with high precision.</p>
-        </div>
-
-        <div class="app-container" id="app-container">
-            <!-- Upload Card -->
-            <div class="card">
-                <div class="loading-overlay" id="loading-overlay">
-                    <div class="spinner"></div>
-                    <div class="loading-text">Analyzing Medicine...</div>
-                </div>
-
-                <div class="upload-area" id="upload-area">
-                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
-                    <p class="upload-text">Drag & drop image here</p>
-                    <p class="upload-subtext">or click to browse from your device</p>
-                    <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg">
-                </div>
-
-                <div class="preview-wrapper" id="preview-wrapper">
-                    <img id="image-preview" src="" alt="Preview">
-                    <button class="change-image-btn" id="change-image-btn">
-                        <i class="fa-solid fa-xmark"></i> Clear
-                    </button>
-                </div>
-
-                <button class="btn-primary" id="btn-submit">
-                    <i class="fa-solid fa-microscope"></i> Analyze Authenticity
-                </button>
-                <div class="analysis-status" id="analysis-status" aria-live="polite">
-                    <div class="analysis-status-title"></div>
-                    <div class="analysis-status-message"></div>
-                </div>
+        <div class="sidebar-actions">
+            <button class="new-chat-btn" id="new-chat-btn"><span id="new-chat-icon"></span>New chat</button>
+            <div class="search-box">
+                <span class="search-icon" id="search-icon"></span>
+                <input type="text" id="search-input" placeholder="Search chats" autocomplete="off">
             </div>
+        </div>
+        <div class="chat-list" id="chat-list"></div>
+    </aside>
 
-            <!-- Results Card -->
-            <div class="card results-panel" id="results-panel">
-                <!-- Injected via JS -->
+    <main class="main">
+        <div class="topbar">
+            <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu"><span id="menu-icon"></span></button>
+            <button class="icon-btn expand-btn" id="expand-btn" aria-label="Expand sidebar"><span id="expand-icon"></span></button>
+            <div class="topbar-title" id="topbar-title">PharmaCheck</div>
+            <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark and light mode"><span id="theme-icon"></span></button>
+        </div>
+
+        <div class="chat-scroll">
+            <div class="chat-inner">
+                <div class="welcome" id="welcome">
+                    <span class="shield-lg" id="welcome-shield"></span>
+                    <h1>Verify medicine authenticity instantly</h1>
+                    <p>Upload a clear photo of a medicine package. PharmaCheck reads the label, checks expiry and public medicine databases, and flags warning signs for you to review.</p>
+                    <div class="center-upload" id="center-upload" tabindex="0">
+                        <div id="cu-empty">
+                            <div class="cu-icon" id="cu-icon"></div>
+                            <div class="cu-title">Drop a medicine photo here</div>
+                            <div class="cu-sub">or click to browse from your device (JPG, PNG)</div>
+                        </div>
+                        <div class="cu-selected" id="cu-selected">
+                            <img id="cu-preview" alt="Selected medicine">
+                            <div class="cu-filename" id="cu-filename"></div>
+                            <div class="cu-actions">
+                                <button class="btn" id="cu-remove">Remove</button>
+                                <button class="btn primary" id="cu-analyze">Analyze</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="messages"></div>
             </div>
+        </div>
+
+        <div class="composer">
+            <div class="composer-bar">
+                <button class="add-btn" id="add-image-btn" aria-label="Add image"><span id="add-icon"></span></button>
+                <div class="chip" id="image-chip">
+                    <img id="chip-img" alt="Selected">
+                    <button class="chip-remove" id="chip-remove" aria-label="Remove image"><span id="chip-remove-icon"></span></button>
+                </div>
+                <button class="send-btn" id="send-btn" disabled>Analyze</button>
+            </div>
+            <div class="composer-hint">Click the + to add a medicine photo, or drag and drop an image anywhere. Press Enter to analyze.</div>
+            <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg" style="display:none">
         </div>
     </main>
+</div>
 
-    <footer>
-        <p>Powered by PyTorch, FastAPI, and FDA/RxNorm Databases &copy; 2026</p>
-    </footer>
+<script>
+    // API base URL: the deployed Lambda Function URL. Same origin when empty.
+    const API_URL = "https://d5wxt6cowz2rvegitbiip5yd740ghchx.lambda-url.ap-southeast-2.on.aws";
 
-    <script>
-        const uploadArea = document.getElementById('upload-area');
-        const fileInput = document.getElementById('file-input');
-        const previewWrapper = document.getElementById('preview-wrapper');
-        const imagePreview = document.getElementById('image-preview');
-        const btnSubmit = document.getElementById('btn-submit');
-        const changeImageBtn = document.getElementById('change-image-btn');
-        const loadingOverlay = document.getElementById('loading-overlay');
-        const resultsPanel = document.getElementById('results-panel');
-        const appContainer = document.getElementById('app-container');
-        const analysisStatus = document.getElementById('analysis-status');
-        
-        let selectedFile = null;
+    const STORAGE_KEY = "pharmacheck_chats_v1";
+    const THEME_KEY = "pharmacheck_theme";
+    const MAX_THUMB_PX = 300;
 
-        // Upload interactions
-        uploadArea.addEventListener('click', () => fileInput.click());
+    const ICONS = {
+        plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+        menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>',
+        sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>',
+        pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"></path></svg>',
+        search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+        panelLeft: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>',
+        shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+        shieldLg: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>'
+    };
 
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
-        });
-        
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
-        });
+    let chats = [];
+    let activeChatId = null;
+    let selectedFile = null;
+    let selectedDataUrl = null;
+    let selectedFileName = null;
+    let searchTerm = "";
 
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) handleFile(e.target.files[0]);
-        });
-
-        changeImageBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            resetUI();
-        });
-
-        function handleFile(file) {
-            if (!file.type.match('image.*')) {
-                alert("Please upload a valid image file (JPG, PNG).");
-                return;
-            }
-            
-            selectedFile = file;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                imagePreview.src = e.target.result;
-                uploadArea.style.display = 'none';
-                previewWrapper.style.display = 'block';
-                btnSubmit.style.display = 'block';
-                analysisStatus.className = 'analysis-status';
-                analysisStatus.querySelector('.analysis-status-title').textContent = '';
-                analysisStatus.querySelector('.analysis-status-message').textContent = '';
-                resultsPanel.style.display = 'none';
-                appContainer.classList.remove('has-results');
-            }
-            reader.readAsDataURL(file);
+    // ---- Storage (all try/catch) ----
+    function loadChats() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            chats = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(chats)) chats = [];
+        } catch (e) { chats = []; }
+        return chats;
+    }
+    function persistChats() {
+        let attempt = 0;
+        while (attempt < 5) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats)); return true; }
+            catch (e) { if (!freeSpaceForStorage()) return false; attempt++; }
         }
-
-        function resetUI() {
-            selectedFile = null;
-            fileInput.value = '';
-            uploadArea.style.display = 'flex';
-            previewWrapper.style.display = 'none';
-            btnSubmit.style.display = 'none';
-            analysisStatus.className = 'analysis-status';
-            resultsPanel.style.display = 'none';
-            appContainer.classList.remove('has-results');
+        return false;
+    }
+    function freeSpaceForStorage() {
+        const withThumb = chats.filter(c => !c.pinned && c.imageThumb)
+            .sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
+        if (withThumb.length) {
+            withThumb[0].imageThumb = null;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats)); return true; } catch (e) {}
         }
+        const removable = chats.filter(c => !c.pinned)
+            .sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
+        if (removable.length) {
+            const id = removable[0].id;
+            chats = chats.filter(c => c.id !== id);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats)); return true; } catch (e) {}
+        }
+        return false;
+    }
+    function saveTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
+    function loadTheme() { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } }
 
-        // Submission
-        btnSubmit.addEventListener('click', async () => {
-            if (!selectedFile) return;
+    // ---- Theme ----
+    function applyTheme(theme) {
+        const eff = theme === "system"
+            ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+            : theme;
+        document.documentElement.setAttribute("data-theme", eff);
+        document.getElementById("theme-icon").innerHTML = eff === "dark" ? ICONS.sun : ICONS.moon;
+    }
+    function currentThemeSetting() { return loadTheme() || "system"; }
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "dark" ? "light" : "dark";
+        saveTheme(next); applyTheme(next);
+    }
 
-            loadingOverlay.style.display = 'flex';
-            resultsPanel.style.display = 'none';
-            appContainer.classList.remove('has-results');
-
-            const formData = new FormData();
-            formData.append('file', selectedFile);
-
+    // ---- Image compression ----
+    function compressImage(file, maxPx) {
+        return new Promise((resolve) => {
             try {
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    body: formData
-                });
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            let { width, height } = img;
+                            if (width <= maxPx && height <= maxPx) { resolve(e.target.result); return; }
+                            const scale = Math.min(maxPx / width, maxPx / height);
+                            width = Math.round(width * scale); height = Math.round(height * scale);
+                            const canvas = document.createElement("canvas");
+                            canvas.width = width; canvas.height = height;
+                            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+                            resolve(canvas.toDataURL("image/jpeg", 0.7));
+                        } catch (err) { resolve(null); }
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            } catch (e) { resolve(null); }
+        });
+    }
 
-                if (!response.ok) {
-                    // Try to extract real error detail from FastAPI JSON response
-                    let errMsg = response.statusText || '';
-                    try {
-                        const errData = await response.json();
-                        errMsg = errData.detail || errMsg || `HTTP ${response.status}`;
-                    } catch (_) { errMsg = errMsg || `HTTP ${response.status}`; }
-                    throw new Error(`API Error: ${errMsg}`);
-                }
+    // ---- Helpers ----
+    function escapeHtml(s) {
+        return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function timeLabel(iso) {
+        try { return new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); }
+        catch (e) { return ""; }
+    }
+    function chatTitleFromResult(data) {
+        try {
+            const api = data.api_verification || {};
+            if (api.medicine_name && api.status === "VERIFIED") return api.medicine_name;
+            const text = (data.detected_text || "").trim();
+            if (text) { const w = text.split(/\s+/).slice(0, 4).join(" "); if (w) return w; }
+        } catch (e) {}
+        return "Medicine scan " + timeLabel(new Date().toISOString());
+    }
 
-                const data = await response.json();
-                renderResults(data);
+    // ---- Sidebar ----
+    function renderSidebar() {
+        const list = document.getElementById("chat-list");
+        const q = searchTerm.trim().toLowerCase();
+        const filtered = q ? chats.filter(c => (c.title || "").toLowerCase().includes(q)) : chats;
+        const sorted = filtered.slice().sort((a, b) => {
+            if (!!b.pinned - !!a.pinned !== 0) return (!!b.pinned) - (!!a.pinned);
+            return new Date(b.updatedAt) - new Date(a.updatedAt);
+        });
+        let html = "";
+        const pinned = sorted.filter(c => c.pinned);
+        const normal = sorted.filter(c => !c.pinned);
+        if (pinned.length) {
+            html += '<div class="section-label">Pinned</div>' + pinned.map(chatItemHtml).join("");
+        }
+        if (normal.length) {
+            html += '<div class="section-label">Chats</div>' + normal.map(chatItemHtml).join("");
+        }
+        if (!sorted.length) {
+            html = '<div class="empty-search">' + (q ? "No chats match your search." : "No chats yet. Start a new chat to scan a medicine.") + '</div>';
+        }
+        list.innerHTML = html;
+    }
+    function chatItemHtml(c) {
+        const active = c.id === activeChatId ? " active" : "";
+        const pin = c.pinned ? '<span class="pin-ind">' + ICONS.pin + '</span>' : "";
+        return '<div class="chat-item' + active + '" data-id="' + c.id + '">'
+            + pin
+            + '<span class="chat-name">' + escapeHtml(c.title) + '</span>'
+            + '<button class="chat-menu-btn" data-menu="' + c.id + '" aria-label="Chat options">' + ICONS.dots + '</button>'
+            + '</div>';
+    }
 
-            } catch (error) {
-                alert('Analysis failed: ' + error.message);
-            } finally {
-                loadingOverlay.style.display = 'none';
+    // ---- Chat actions ----
+    function newChat() {
+        activeChatId = null; selectedFile = null; selectedDataUrl = null;
+        document.getElementById("file-input").value = "";
+        document.getElementById("topbar-title").textContent = "PharmaCheck";
+        document.getElementById("messages").innerHTML = "";
+        document.getElementById("welcome").style.display = "block";
+        updateComposer();
+        renderSidebar();
+        closeSidebarMobile();
+    }
+    function openChat(id) {
+        const c = chats.find(x => x.id === id);
+        if (!c) return;
+        activeChatId = id; selectedFile = null; selectedDataUrl = null;
+        document.getElementById("file-input").value = "";
+        document.getElementById("welcome").style.display = "none";
+        document.getElementById("topbar-title").textContent = c.title;
+        const msgs = document.getElementById("messages");
+        if (c.result) {
+            const userImg = c.imageThumb
+                ? '<div class="msg user"><div class="avatar">You</div><div class="bubble"><img src="' + c.imageThumb + '" alt="Uploaded medicine"></div></div>'
+                : "";
+            msgs.innerHTML = userImg + '<div class="msg assistant"><div class="avatar">AI</div><div class="bubble">' + renderResult(c.result) + '</div></div>';
+        } else { msgs.innerHTML = ""; }
+        updateComposer();
+        renderSidebar();
+        closeSidebarMobile();
+    }
+    function deleteChat(id) {
+        chats = chats.filter(c => c.id !== id);
+        if (activeChatId === id) newChat();
+        persistChats(); renderSidebar();
+    }
+    function togglePin(id) {
+        const c = chats.find(x => x.id === id); if (!c) return;
+        c.pinned = !c.pinned; persistChats(); renderSidebar();
+    }
+    function renameChat(id, name) {
+        const c = chats.find(x => x.id === id); if (!c) return;
+        const n = (name || "").trim(); if (n) c.title = n;
+        persistChats(); renderSidebar();
+        if (activeChatId === id) document.getElementById("topbar-title").textContent = c.title;
+    }
+
+    // ---- Composer / file ----
+    function updateComposer() {
+        const has = !!selectedFile;
+        document.getElementById("send-btn").disabled = !has;
+        const chip = document.getElementById("image-chip");
+        if (has && selectedDataUrl) {
+            document.getElementById("chip-img").src = selectedDataUrl;
+            chip.style.display = "inline-flex";
+        } else {
+            chip.style.display = "none";
+        }
+        updateCenterUpload();
+    }
+    function updateCenterUpload() {
+        const has = !!selectedFile;
+        const empty = document.getElementById("cu-empty");
+        const sel = document.getElementById("cu-selected");
+        if (!empty || !sel) return;
+        empty.style.display = has ? "none" : "block";
+        sel.style.display = has ? "block" : "none";
+        if (has && selectedDataUrl) {
+            document.getElementById("cu-preview").src = selectedDataUrl;
+            document.getElementById("cu-filename").textContent = selectedFileName || "Selected image";
+        }
+    }
+    function handleFile(file) {
+        if (!file) return;
+        if (!file.type || !file.type.match("image.*")) { showError("Please choose a valid image file (JPG or PNG)."); return; }
+        selectedFile = file;
+        selectedFileName = file.name || "Selected image";
+        const reader = new FileReader();
+        reader.onload = (e) => { selectedDataUrl = e.target.result; updateComposer(); };
+        reader.readAsDataURL(file);
+    }
+    function clearSelection() {
+        selectedFile = null; selectedDataUrl = null; selectedFileName = null;
+        document.getElementById("file-input").value = "";
+        updateComposer();
+    }
+    function showError(msg) {
+        const msgs = document.getElementById("messages");
+        document.getElementById("welcome").style.display = "none";
+        msgs.innerHTML = '<div class="msg assistant"><div class="avatar">AI</div><div class="bubble"><div class="error-box">' + escapeHtml(msg) + '</div></div></div>';
+    }
+
+    // ---- Analyze ----
+    async function analyze() {
+        if (!selectedFile) return;
+        const msgs = document.getElementById("messages");
+        document.getElementById("welcome").style.display = "none";
+        const userImg = selectedDataUrl
+            ? '<div class="msg user"><div class="avatar">You</div><div class="bubble"><img src="' + selectedDataUrl + '" alt="Uploaded medicine"></div></div>'
+            : "";
+        const loading = '<div class="msg assistant"><div class="avatar">AI</div><div class="bubble"><div class="loading"><div class="spinner"></div><span>Analyzing... the first request can take up to 30 seconds</span></div></div></div>';
+        msgs.innerHTML = userImg + loading;
+
+        const thumb = await compressImage(selectedFile, MAX_THUMB_PX);
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        document.getElementById("send-btn").disabled = true;
+
+        try {
+            const response = await fetch(API_URL + "/predict", { method: "POST", body: formData });
+            if (!response.ok) {
+                let detail = "";
+                try { const err = await response.json(); detail = err.detail || ""; } catch (e) {}
+                throw new Error(detail || ("Request failed with status " + response.status));
+            }
+            const data = await response.json();
+            const title = chatTitleFromResult(data);
+            const now = new Date().toISOString();
+            const chat = {
+                id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+                title: title, pinned: false, createdAt: now, updatedAt: now,
+                imageThumb: thumb, result: data
+            };
+            chats.unshift(chat);
+            activeChatId = chat.id;
+            persistChats();
+            document.getElementById("topbar-title").textContent = title;
+            msgs.innerHTML = userImg + '<div class="msg assistant"><div class="avatar">AI</div><div class="bubble">' + renderResult(data) + '</div></div>';
+            clearSelection();
+            renderSidebar();
+        } catch (err) {
+            msgs.innerHTML = userImg + '<div class="msg assistant"><div class="avatar">AI</div><div class="bubble"><div class="error-box">' + escapeHtml(err.message || "Something went wrong. Please try again.") + '</div></div></div>';
+            updateComposer();
+        }
+    }
+
+    // ---- Result rendering (same fields as the original page) ----
+    function renderResult(data) {
+        const status = data.status;
+        let html = "";
+        if (status === "OCR_EMPTY") {
+            return '<div class="result-card">'
+                + '<div class="status-banner warn"><div><div class="sb-title">Clean photo needed</div>'
+                + '<div class="sb-msg">' + escapeHtml(data.message || "No readable text was found. Please upload a clearer photo.") + '</div></div></div>'
+                + (data.detected_text ? '<div class="data-card"><h3>Extracted text</h3><div class="extracted-text">' + escapeHtml(data.detected_text) + '</div></div>' : "")
+                + '</div>';
+        }
+        if (status === "EXPIRED") {
+            html += '<div class="result-card">';
+            html += '<div class="status-banner fake"><div><div class="sb-title">Medicine expired</div>'
+                + '<div class="sb-msg">' + escapeHtml(data.message || "This medicine is expired. Do not use it.") + '</div></div></div>';
+            if (data.expiry) html += '<div class="data-card"><h3>Expiry check</h3>'
+                + '<div class="data-row"><span class="data-label">Expiry date</span><span class="data-value">' + escapeHtml(data.expiry.value) + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Checked on</span><span class="data-value">' + escapeHtml(data.expiry.checked_on) + '</span></div></div>';
+            if (data.detected_text) html += '<div class="data-card"><h3>Extracted text (OCR)</h3><div class="extracted-text">' + escapeHtml(data.detected_text) + '</div></div>';
+            if (data.evidence) html += '<div class="data-card"><h3>Package evidence</h3>'
+                + '<div class="data-row"><span class="data-label">Expiry date visible</span><span class="data-value">' + (data.evidence.expiry_visible ? "Yes" : "No") + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Licence number visible</span><span class="data-value">' + (data.evidence.licence_visible ? "Yes" : "No") + '</span></div></div>';
+            if (data.google_search_url) html += '<a class="link-btn" href="' + escapeHtml(data.google_search_url) + '" target="_blank" rel="noopener noreferrer">Cross-check on Google</a>';
+            html += '</div>';
+            return html;
+        }
+        if (status === "SUSPECTED_FAKE") {
+            const ev = data.evidence || {};
+            html += '<div class="result-card">';
+            html += '<div class="status-banner fake"><div><div class="sb-title">Suspected counterfeit</div>'
+                + '<div class="sb-msg">' + escapeHtml(data.message || "Do not use until verified by a pharmacist or regulator.") + '</div></div></div>';
+            html += '<div class="data-card"><h3>Why this warning was given</h3>'
+                + '<p>' + escapeHtml(ev.conclusion || "The image model found a possible counterfeit signal.") + '</p>'
+                + '<div class="data-row"><span class="data-label">Expiry date visible</span><span class="data-value">' + (ev.expiry_visible ? "Yes" : "No") + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Licence number visible</span><span class="data-value">' + (ev.licence_visible ? "Yes" : "No") + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Database status</span><span class="data-value">' + escapeHtml(ev.database_status || "Not checked") + '</span></div>'
+                + ((ev.fake_reasons && ev.fake_reasons.length) ? '<h3 style="margin-top:12px">Evidence</h3><ul class="reason-list">' + ev.fake_reasons.map(r => '<li>' + escapeHtml(r) + '</li>').join("") + '</ul>' : "")
+                + '</div>';
+            if (data.detected_text) html += '<div class="data-card"><h3>Extracted text (OCR)</h3><div class="extracted-text">' + escapeHtml(data.detected_text) + '</div></div>';
+            if (data.google_search_url) html += '<div class="data-card"><h3>Required manual cross-check</h3><p>Compare the extracted name and identifiers with an official manufacturer or regulator source.</p><a class="link-btn" href="' + escapeHtml(data.google_search_url) + '" target="_blank" rel="noopener noreferrer">Open Google verification search</a></div>';
+            html += '</div>';
+            return html;
+        }
+        // OK
+        const ev = data.evidence || {};
+        const api = data.api_verification;
+        const ml = data.ml_analysis;
+        if (api && api.status === "VERIFIED") {
+            html += '<div class="result-card">';
+            html += '<div class="status-banner real"><div><div class="sb-title">Verified authentic</div>'
+                + '<div class="sb-msg">This medicine was found in an official database. Complete the Google cross-check before relying on it.</div></div></div>';
+            html += '<div class="data-card"><h3>Database record</h3>'
+                + '<div class="data-row"><span class="data-label">Source</span><span class="data-value">' + escapeHtml(api.source) + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Medicine name</span><span class="data-value">' + escapeHtml(api.medicine_name) + '</span></div>'
+                + (api.manufacturer ? '<div class="data-row"><span class="data-label">Manufacturer</span><span class="data-value">' + escapeHtml(api.manufacturer) + '</span></div>' : "")
+                + (api.identifiers ? '<div class="data-row"><span class="data-label">Package identifiers</span><span class="data-value">' + escapeHtml(Object.values(api.identifiers).flat().join(", ") || "Not detected") + '</span></div>' : "")
+                + '</div>';
+        } else if (ml && !ml.error) {
+            const pred = (ml.prediction || "").toLowerCase();
+            const isReal = pred === "real";
+            const confidence = (ml.confidence || 0) * 100;
+            html += '<div class="result-card">';
+            html += '<div class="status-banner ' + (isReal ? "real" : "fake") + '"><div><div class="sb-title">' + (isReal ? "Likely authentic" : "Counterfeit warning") + '</div>'
+                + '<div class="sb-msg">' + (isReal ? "Visual patterns match authentic packaging." : "Anomalies detected in the packaging. Verify with a pharmacist.") + '</div></div></div>';
+            html += '<div class="data-card"><h3>Visual analysis</h3>'
+                + '<div class="data-row"><span class="data-label">Method</span><span class="data-value">MobileNetV2 image model</span></div>'
+                + '<div class="data-row"><span class="data-label">Confidence</span><span class="data-value">' + confidence.toFixed(1) + '%</span></div>'
+                + '<div class="data-row"><span class="data-label">Database status</span><span class="data-value">' + escapeHtml(ev.database_status || "Not found in registries") + '</span></div></div>';
+        } else {
+            html += '<div class="result-card">';
+            html += '<div class="status-banner warn"><div><div class="sb-title">Analysis incomplete</div><div class="sb-msg">Could not process the image fully. Try a clearer photo.</div></div></div>';
+        }
+        if (ev.conclusion || (ev.fake_reasons && ev.fake_reasons.length)) {
+            html += '<div class="data-card"><h3>Verification evidence</h3>'
+                + '<p>' + escapeHtml(ev.conclusion || "Evidence summary unavailable.") + '</p>'
+                + '<div class="data-row"><span class="data-label">Expiry date visible</span><span class="data-value">' + (ev.expiry_visible ? "Yes" : "No") + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Licence number visible</span><span class="data-value">' + (ev.licence_visible ? "Yes" : "No") + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Database status</span><span class="data-value">' + escapeHtml(ev.database_status || "Not checked") + '</span></div>'
+                + ((ev.fake_reasons && ev.fake_reasons.length) ? '<h3 style="margin-top:12px">Why it may be fake</h3><ul class="reason-list">' + ev.fake_reasons.map(r => '<li>' + escapeHtml(r) + '</li>').join("") + '</ul>' : "")
+                + '</div>';
+        }
+        if (data.detected_text) {
+            html += '<div class="data-card"><h3>Extracted text (OCR)</h3><div class="extracted-text">' + escapeHtml(data.detected_text) + '</div>'
+                + (data.detected_language ? '<div class="data-row"><span class="data-label">Detected language</span><span class="data-value">' + escapeHtml(data.detected_language.code) + ' (' + Math.round((data.detected_language.confidence || 0) * 100) + '%)</span></div>' : "")
+                + '</div>';
+        }
+        if (data.expiry) {
+            html += '<div class="data-card"><h3>Expiry check</h3>'
+                + '<div class="data-row"><span class="data-label">Expiry date</span><span class="data-value">' + escapeHtml(data.expiry.value) + '</span></div>'
+                + '<div class="data-row"><span class="data-label">Status</span><span class="data-value">Valid on ' + escapeHtml(data.expiry.checked_on) + '</span></div></div>';
+        }
+        if (data.usage_info) html += '<div class="usage-info"><h3>What is it used for?</h3><p>' + escapeHtml(data.usage_info) + '</p></div>';
+        if (data.google_search_url) html += '<div class="data-card"><h3>Required manual cross-check</h3><p>Compare the extracted name and identifiers with an official manufacturer or regulator source.</p><a class="link-btn" href="' + escapeHtml(data.google_search_url) + '" target="_blank" rel="noopener noreferrer">Open Google verification search</a></div>';
+        html += '</div>';
+        return html;
+    }
+
+    // ---- Popover + delete modal ----
+    let activePopover = null;
+    function closePopover() { if (activePopover) { activePopover.remove(); activePopover = null; } }
+    function openPopover(anchor, chatId) {
+        closePopover();
+        const c = chats.find(x => x.id === chatId); if (!c) return;
+        const pop = document.createElement("div");
+        pop.className = "popover";
+        pop.innerHTML = '<button data-act="pin">' + (c.pinned ? "Unpin" : "Pin") + '</button>'
+            + '<button data-act="rename">Rename</button>'
+            + '<button data-act="delete" class="danger">Delete</button>';
+        document.body.appendChild(pop);
+        const rect = anchor.getBoundingClientRect();
+        pop.style.top = (rect.bottom + 4) + "px";
+        pop.style.left = Math.min(rect.left, window.innerWidth - 170) + "px";
+        activePopover = pop;
+        pop.addEventListener("click", (e) => {
+            const act = e.target.getAttribute("data-act"); if (!act) return;
+            closePopover();
+            if (act === "pin") togglePin(chatId);
+            else if (act === "rename") startRename(chatId);
+            else if (act === "delete") confirmDelete(chatId);
+        });
+    }
+    function startRename(chatId) {
+        const item = document.querySelector('.chat-item[data-id="' + chatId + '"]'); if (!item) return;
+        const c = chats.find(x => x.id === chatId);
+        const nameSpan = item.querySelector(".chat-name");
+        const input = document.createElement("input");
+        input.className = "rename-input"; input.value = c.title;
+        nameSpan.replaceWith(input); input.focus(); input.select();
+        const commit = () => renameChat(chatId, input.value);
+        input.addEventListener("blur", commit);
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); commit(); }
+            else if (e.key === "Escape") { renderSidebar(); }
+        });
+    }
+    function confirmDelete(chatId) {
+        const c = chats.find(x => x.id === chatId);
+        const backdrop = document.createElement("div");
+        backdrop.className = "modal-backdrop";
+        backdrop.innerHTML = '<div class="modal"><h2>Delete chat?</h2>'
+            + '<p>This removes "' + escapeHtml(c ? c.title : "this chat") + '" from this browser. This cannot be undone.</p>'
+            + '<div class="modal-actions"><button class="btn" data-act="cancel">Cancel</button>'
+            + '<button class="btn danger" data-act="confirm">Delete</button></div></div>';
+        document.body.appendChild(backdrop);
+        backdrop.addEventListener("click", (e) => {
+            const act = e.target.getAttribute("data-act");
+            if (act === "confirm") { deleteChat(chatId); backdrop.remove(); }
+            else if (act === "cancel" || e.target === backdrop) backdrop.remove();
+        });
+    }
+
+    // ---- Sidebar responsive ----
+    function openSidebarMobile() {
+        document.getElementById("sidebar").classList.add("mobile-open");
+        document.getElementById("sidebar-overlay").classList.add("show");
+    }
+    function closeSidebarMobile() {
+        document.getElementById("sidebar").classList.remove("mobile-open");
+        document.getElementById("sidebar-overlay").classList.remove("show");
+    }
+    function collapseSidebar() { document.getElementById("sidebar").classList.add("collapsed"); }
+    function expandSidebar() { document.getElementById("sidebar").classList.remove("collapsed"); }
+
+    // ---- Init ----
+    function init() {
+        document.getElementById("brand-shield").innerHTML = ICONS.shield;
+        document.getElementById("welcome-shield").innerHTML = ICONS.shieldLg;
+        document.getElementById("new-chat-icon").innerHTML = ICONS.plus;
+        document.getElementById("search-icon").innerHTML = ICONS.search;
+        document.getElementById("menu-icon").innerHTML = ICONS.menu;
+        document.getElementById("expand-icon").innerHTML = ICONS.panelLeft;
+        document.getElementById("collapse-icon").innerHTML = ICONS.panelLeft;
+        document.getElementById("add-icon").innerHTML = ICONS.plus;
+        document.getElementById("chip-remove-icon").innerHTML = ICONS.close;
+        document.getElementById("cu-icon").innerHTML = ICONS.image;
+
+        applyTheme(currentThemeSetting());
+        loadChats();
+        renderSidebar();
+        updateComposer();
+
+        document.getElementById("new-chat-btn").addEventListener("click", newChat);
+        document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+        document.getElementById("menu-toggle").addEventListener("click", openSidebarMobile);
+        document.getElementById("sidebar-overlay").addEventListener("click", closeSidebarMobile);
+        document.getElementById("collapse-btn").addEventListener("click", collapseSidebar);
+        document.getElementById("expand-btn").addEventListener("click", expandSidebar);
+
+        document.getElementById("search-input").addEventListener("input", (e) => {
+            searchTerm = e.target.value; renderSidebar();
+        });
+
+        const fileInput = document.getElementById("file-input");
+        document.getElementById("add-image-btn").addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+        document.getElementById("chip-remove").addEventListener("click", (e) => { e.stopPropagation(); clearSelection(); });
+        document.getElementById("send-btn").addEventListener("click", analyze);
+
+        // Center upload card (empty state)
+        const cu = document.getElementById("center-upload");
+        cu.addEventListener("click", (e) => {
+            if (e.target.closest("#cu-selected")) return;
+            fileInput.click();
+        });
+        cu.addEventListener("keydown", (e) => {
+            if ((e.key === "Enter" || e.key === " ") && !selectedFile) { e.preventDefault(); fileInput.click(); }
+        });
+        cu.addEventListener("dragover", (e) => { e.preventDefault(); cu.classList.add("dragover"); });
+        cu.addEventListener("dragleave", () => cu.classList.remove("dragover"));
+        cu.addEventListener("drop", (e) => {
+            e.preventDefault(); e.stopPropagation();
+            cu.classList.remove("dragover");
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        document.getElementById("cu-remove").addEventListener("click", (e) => { e.stopPropagation(); clearSelection(); });
+        document.getElementById("cu-analyze").addEventListener("click", (e) => { e.stopPropagation(); analyze(); });
+
+        // Drag and drop anywhere on the page
+        document.addEventListener("dragover", (e) => e.preventDefault());
+        document.addEventListener("drop", (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        // Enter starts analysis when an image is selected
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && selectedFile && !e.target.closest(".rename-input")) {
+                e.preventDefault(); analyze();
             }
         });
 
-        function renderResults(data) {
-            updateAnalysisStatus(data);
-            appContainer.classList.add('has-results');
-            resultsPanel.style.display = 'flex';
-            resultsPanel.style.flexDirection = 'column';
+        document.getElementById("chat-list").addEventListener("click", (e) => {
+            const menuBtn = e.target.closest("[data-menu]");
+            if (menuBtn) { e.stopPropagation(); openPopover(menuBtn, menuBtn.getAttribute("data-menu")); return; }
+            const item = e.target.closest(".chat-item");
+            if (item) openChat(item.getAttribute("data-id"));
+        });
+        document.addEventListener("click", (e) => {
+            if (activePopover && !e.target.closest(".popover") && !e.target.closest("[data-menu]")) closePopover();
+        });
 
-            let isReal = false;
-            let confidenceScore = 0;
-            let verificationSource = "";
-            let htmlContent = "";
-
-            if (data.status === 'OCR_EMPTY') {
-                htmlContent = `
-                    <div class="status-banner fake">
-                        <i class="fa-solid fa-camera status-icon"></i>
-                        <div class="status-info">
-                            <h2>Clean photo needed</h2>
-                            <p>${data.message}</p>
-                        </div>
-                    </div>
-                `;
-                resultsPanel.innerHTML = htmlContent;
-                return;
-            }
-
-            if (data.status === 'EXPIRED') {
-                htmlContent = `
-                    <div class="status-banner fake">
-                        <i class="fa-solid fa-calendar-xmark status-icon"></i>
-                        <div class="status-info">
-                            <h2>Medicine expired</h2>
-                            <p>${data.message}</p>
-                        </div>
-                    </div>
-                    ${data.expiry ? `<div class="data-card"><h3><i class="fa-solid fa-calendar-xmark"></i> Expiry check</h3><div class="data-row"><span class="data-label">Expiry date</span><span class="data-value">${data.expiry.value}</span></div><div class="data-row"><span class="data-label">Checked on</span><span class="data-value">${data.expiry.checked_on}</span></div></div>` : ''}
-                `;
-                if (data.detected_text) {
-                    htmlContent += `<div class="data-card" style="margin-top:1rem;"><h3><i class="fa-solid fa-font"></i> Extracted Text (OCR)</h3><div class="extracted-text">${data.detected_text}</div></div>`;
-                }
-                if (data.evidence) {
-                    htmlContent += `<div class="data-card" style="margin-top:1rem;"><h3><i class="fa-solid fa-magnifying-glass-chart"></i> Package evidence</h3><div class="data-row"><span class="data-label">Expiry date visible</span><span class="data-value">${data.evidence.expiry_visible ? 'Yes' : 'No'}</span></div><div class="data-row"><span class="data-label">Licence number visible</span><span class="data-value">${data.evidence.licence_visible ? 'Yes' : 'No'}</span></div></div>`;
-                }
-                if (data.google_search_url) {
-                    htmlContent += `<p style="margin-top:1rem;"><a href="${data.google_search_url}" target="_blank" rel="noopener noreferrer">Cross-check this medicine on Google</a></p>`;
-                }
-                resultsPanel.innerHTML = htmlContent;
-                return;
-            }
-
-            if (data.status === 'SUSPECTED_FAKE') {
-                const fakeEvidence = data.evidence || {};
-                htmlContent = `
-                    <div class="data-card" style="margin-top:1rem;">
-                        <h3><i class="fa-solid fa-magnifying-glass-chart"></i> Why this warning was given</h3>
-                        <p>${fakeEvidence.conclusion || 'The image model found a possible counterfeit signal.'}</p>
-                        <div class="data-row"><span class="data-label">Expiry date visible</span><span class="data-value">${fakeEvidence.expiry_visible ? 'Yes' : 'No'}</span></div>
-                        <div class="data-row"><span class="data-label">Licence number visible</span><span class="data-value">${fakeEvidence.licence_visible ? 'Yes' : 'No'}</span></div>
-                        <div class="data-row"><span class="data-label">Database status</span><span class="data-value">${fakeEvidence.database_status || 'Not checked'}</span></div>
-                        ${(fakeEvidence.fake_reasons || []).length ? `<h4>Evidence</h4><ul>${fakeEvidence.fake_reasons.map(reason => `<li>${reason}</li>`).join('')}</ul>` : ''}
-                    </div>
-                `;
-                if (data.detected_text) {
-                    htmlContent += `<div class="data-card" style="margin-top:1rem;"><h3><i class="fa-solid fa-font"></i> Extracted Text (OCR)</h3><div class="extracted-text">${data.detected_text}</div></div>`;
-                }
-                if (data.google_search_url) {
-                    htmlContent += `<div class="data-card" style="margin-top:1rem;"><h3><i class="fa-brands fa-google"></i> Required manual cross-check</h3><p>Compare the extracted name and identifiers with an official manufacturer or regulator source.</p><a href="${data.google_search_url}" target="_blank" rel="noopener noreferrer">Open Google verification search</a></div>`;
-                }
-                resultsPanel.innerHTML = htmlContent;
-                return;
-            }
-
-            const evidence = data.evidence || {};
-            const hasFakeReasons = evidence.fake_reasons && evidence.fake_reasons.length > 0;
-
-            // Parse response
-            if (data.api_verification && data.api_verification.status === 'VERIFIED') {
-                isReal = true;
-                confidenceScore = 99.9;
-                verificationSource = "Official Database Match";
-                
-                htmlContent += `
-                    <div class="status-banner real">
-                        <i class="fa-solid fa-circle-check status-icon"></i>
-                        <div class="status-info">
-                            <h2>Verified Authentic</h2>
-                            <p>This medicine was found in official databases.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="data-grid">
-                        <div class="data-card">
-                            <h3><i class="fa-solid fa-database"></i> Database Record</h3>
-                            <div class="data-row">
-                                <span class="data-label">Source</span>
-                                <span class="data-value">${data.api_verification.source}</span>
-                            </div>
-                            <div class="data-row">
-                                <span class="data-label">Medicine Name</span>
-                                <span class="data-value">${data.api_verification.medicine_name}</span>
-                            </div>
-                            ${data.api_verification.manufacturer ? `
-                            <div class="data-row">
-                                <span class="data-label">Manufacturer</span>
-                                <span class="data-value">${data.api_verification.manufacturer}</span>
-                            </div>` : ''}
-                            ${data.api_verification.identifiers ? `<div class="data-row"><span class="data-label">Package identifiers</span><span class="data-value">${Object.values(data.api_verification.identifiers).flat().join(', ') || 'Not detected'}</span></div>` : ''}
-                        </div>
-                    </div>
-                `;
-            } else if (data.ml_analysis && !data.ml_analysis.error) {
-                const pred = data.ml_analysis.prediction;
-                confidenceScore = data.ml_analysis.confidence * 100;
-                isReal = pred.toLowerCase() === 'real';
-                verificationSource = "AI Visual Analysis";
-                
-                const statusClass = isReal ? 'real' : 'fake';
-                const statusIcon = isReal ? 'fa-circle-check' : 'fa-triangle-exclamation';
-                const statusTitle = isReal ? 'Likely Authentic' : 'Counterfeit Warning';
-                const statusDesc = isReal ? 'Visual patterns match authentic packaging.' : 'Anomalies detected in packaging.';
-                
-                htmlContent += `
-                    <div class="status-banner ${statusClass}">
-                        <i class="fa-solid ${statusIcon} status-icon"></i>
-                        <div class="status-info">
-                            <h2>${statusTitle}</h2>
-                            <p>${statusDesc}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="data-grid">
-                        <div class="data-card">
-                            <h3><i class="fa-solid fa-robot"></i> ML Analysis details</h3>
-                            <div class="data-row">
-                                <span class="data-label">Primary Method</span>
-                                <span class="data-value">MobileNetV2 CNN</span>
-                            </div>
-                            <div class="data-row">
-                                <span class="data-label">Database Status</span>
-                                <span class="data-value" style="color:var(--text-muted)">Not found in registries</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                htmlContent += `
-                    <div class="status-banner fake">
-                        <i class="fa-solid fa-circle-xmark status-icon"></i>
-                        <div class="status-info">
-                            <h2>Analysis Failed</h2>
-                            <p>Could not process the image properly.</p>
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (hasFakeReasons || evidence.conclusion) {
-                htmlContent += `
-                    <div class="data-card" style="margin-top:1rem;">
-                        <h3><i class="fa-solid fa-magnifying-glass-chart"></i> Verification evidence</h3>
-                        <p>${evidence.conclusion || 'Evidence summary unavailable.'}</p>
-                        <div class="data-row"><span class="data-label">Expiry date visible</span><span class="data-value">${evidence.expiry_visible ? 'Yes' : 'No'}</span></div>
-                        <div class="data-row"><span class="data-label">Licence number visible</span><span class="data-value">${evidence.licence_visible ? 'Yes' : 'No'}</span></div>
-                        <div class="data-row"><span class="data-label">Database status</span><span class="data-value">${evidence.database_status || 'Not checked'}</span></div>
-                        ${hasFakeReasons ? `<h4>Why it may be fake</h4><ul>${evidence.fake_reasons.map(reason => `<li>${reason}</li>`).join('')}</ul>` : ''}
-                    </div>
-                `;
-            }
-
-            // OCR Section
-            if (data.detected_text) {
-                htmlContent += `
-                    <div class="data-card" style="margin-top:1rem;">
-                        <h3><i class="fa-solid fa-font"></i> Extracted Text (OCR)</h3>
-                        <div class="extracted-text">${data.detected_text}</div>
-                        ${data.detected_language ? `<div class="data-row"><span class="data-label">Detected language</span><span class="data-value">${data.detected_language.code} (${(data.detected_language.confidence * 100).toFixed(0)}%)</span></div>` : ''}
-                    </div>
-                `;
-            }
-
-            if (data.google_search_url) {
-                htmlContent += `<div class="data-card" style="margin-top:1rem;"><h3><i class="fa-brands fa-google"></i> Required manual cross-check</h3><p>Before relying on this medicine information, search the extracted name and identifiers and compare the official manufacturer or regulator details.</p><a href="${data.google_search_url}" target="_blank" rel="noopener noreferrer">Open Google verification search</a></div>`;
-            }
-
-            // Usage Info Section (from Groq API)
-            if (data.usage_info) {
-                htmlContent += `
-                    <div class="usage-info">
-                        <i class="fa-solid fa-stethoscope usage-info-icon"></i>
-                        <div class="usage-info-content">
-                            <h3>What is it used for?</h3>
-                            <p>${data.usage_info}</p>
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (data.expiry) {
-                htmlContent += `
-                    <div class="data-card" style="margin-top:1rem;">
-                        <h3><i class="fa-solid fa-calendar-check"></i> Expiry check</h3>
-                        <div class="data-row"><span class="data-label">Expiry date</span><span class="data-value">${data.expiry.value}</span></div>
-                        <div class="data-row"><span class="data-label">Status</span><span class="data-value">Valid on ${data.expiry.checked_on}</span></div>
-                    </div>
-                `;
-            }
-
-            // Confidence Ring
-            const ringColor = isReal ? 'var(--success)' : 'var(--danger)';
-            htmlContent += `
-                <div class="confidence-wrapper">
-                    <div class="confidence-info">
-                        <h3>Analysis Confidence</h3>
-                        <p>Based on ${verificationSource}</p>
-                    </div>
-                    <div class="progress-circle" id="confidence-ring" style="background: conic-gradient(rgba(255,255,255,0.1) 100%, rgba(255,255,255,0.1) 100%);">
-                        <div class="progress-value">${confidenceScore.toFixed(1)}%</div>
-                    </div>
-                </div>
-            `;
-
-            resultsPanel.innerHTML = htmlContent;
-
-            // Animate ring
-            setTimeout(() => {
-                const ring = document.getElementById('confidence-ring');
-                if (ring) {
-                    ring.style.background = `conic-gradient(${ringColor} ${confidenceScore}%, rgba(255,255,255,0.1) 0%)`;
-                    ring.style.transition = 'background 1s ease-out';
-                }
-            }, 100);
+        if (window.matchMedia) {
+            const mq = window.matchMedia("(prefers-color-scheme: dark)");
+            const handler = () => { if (currentThemeSetting() === "system") applyTheme("system"); };
+            if (mq.addEventListener) mq.addEventListener("change", handler);
+            else if (mq.addListener) mq.addListener(handler);
         }
+    }
 
-        function updateAnalysisStatus(data) {
-            let statusClass = 'neutral';
-            let icon = 'fa-circle-info';
-            let title = 'Analysis complete';
-            let message = 'Review the detailed verification result.';
-
-            if (data.status === 'SUSPECTED_FAKE') {
-                statusClass = 'fake';
-                icon = 'fa-triangle-exclamation';
-                title = 'Suspected counterfeit';
-                message = 'Do not use it until a pharmacist, manufacturer, or regulator verifies it.';
-            } else if (data.status === 'EXPIRED') {
-                statusClass = 'fake';
-                icon = 'fa-calendar-xmark';
-                title = 'Medicine expired';
-                message = 'Do not use this medicine.';
-            } else if (data.status === 'OCR_EMPTY') {
-                title = 'Clean photo needed';
-                icon = 'fa-camera';
-                message = 'No readable medicine text was found.';
-            } else if (data.api_verification && data.api_verification.status === 'VERIFIED') {
-                statusClass = 'real';
-                icon = 'fa-circle-check';
-                title = 'Verified database match';
-                message = 'Review the Google cross-check before relying on the medicine information.';
-            } else if (data.ml_analysis && data.ml_analysis.prediction && data.ml_analysis.prediction.toLowerCase() === 'real') {
-                statusClass = 'real';
-                icon = 'fa-circle-check';
-                title = 'Likely authentic';
-                message = 'Visual analysis found no counterfeit signal; complete the manual cross-check.';
-            }
-
-            analysisStatus.className = `analysis-status visible ${statusClass}`;
-            analysisStatus.querySelector('.analysis-status-title').innerHTML = `<i class="fa-solid ${icon}"></i><span>${title}</span>`;
-            analysisStatus.querySelector('.analysis-status-message').textContent = message;
-        }
-    </script>
+    document.addEventListener("DOMContentLoaded", init);
+    if (document.readyState !== "loading") init();
+</script>
 </body>
 </html>
